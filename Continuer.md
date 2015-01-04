@@ -4,7 +4,6 @@ The Continuer is very lightweight and powerful function queue for javascript, su
 
 The Continuer only 50~60 lines, and 718 characters(minified), 397 bytes(gziped).
 
-links:
 ***
 [README.md](https://github.com/aimingoo/continuer/blob/master/README.md): the README.md is a simple tutorial.
 
