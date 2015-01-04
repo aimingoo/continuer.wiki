@@ -1,6 +1,6 @@
 Welcome to the continuer wiki!
 
-The Continuer is very lightweight and powerful function queue for javascript, support NodeJS and other Javascript engine.
+The Continuer is very lightweight and powerful function queue for javascript, support NodeJS and other Javascript engines.
 
 The Continuer only 50~60 lines, and 718 characters(minified), 397 bytes(gziped).
 
