@@ -170,7 +170,7 @@ c.do()
 
 对比之前的设计，上面的接口多出一个东西，叫continuator。然而什么是continuator呢？它为什么必须存在呢？
 
-这个事情首先是这样：作为一个function queue，我们塞什么东西进去，它都应该被执行。对吧？然而上面这个Queue其实依赖callback——它让你标识出callback，并在callback完成后调用next step。而这样一来，如果一个函数并不支持callback，就……完蛋了。整个function queue因为一种“驱动执行next step”的机制而崩溃了。
+这个事情首先是这样：作为一个function queue，我们塞什么东西进去，它都应该被执行。对吧？然而上面这个Queue其实依赖callback——它让你标识出callback，并在callback完成后调用next step。而这样一来，如果一个函数并不支持callback，就……完蛋了。整个function queue因为缺乏一种“驱动执行next step”的机制而崩溃了。
 
 这在别的function queue中也有解决方案：在外面再跑一个setTimeout，然后再设定当前函数需要的timeout值，然后再确定下一个函数的触发，然后……
 
