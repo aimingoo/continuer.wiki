@@ -40,7 +40,7 @@ req.get(srv+'insert?id=12345&info=[1,2,3,4]', function(err, resp, body){
 
 这是显而易见的、基于callback处理的方案：如果你有一件事情要在action(例如这里的insert)之后做，那么你应该放在它的callback里面。
 
-但是，针对于“测试RESTApi接口”这样的事情来说，几乎需要所有的事情都基于一个序列，而不是同步地去完成它。例如上面的case2与case3，如果按开始的这个写法，case3的delete请求就可能在case2(insert)之前就到达srv，并开始处理。而这时由于Info的1..4并不存在，所以delete?idx=1这样的操作就失效了。更严重的事情时，如果按后面讲到的“在callback里发起re-check”的做法，那么这些recheck事实上可能检查到别的action的结果。所以整件事就变成了需要这么干：
+但是，针对于“测试RESTApi接口”这样的事情来说，几乎需要所有的事情都基于一个序列，而不是同步地去完成它。例如上面的case2与case3，如果按开始的这个写法，case3的delete请求就可能在case2(insert)之前就到达srv，并开始处理。而这时由于Info的1..4并不存在，所以delete?idx=1这样的操作就失效了。更严重的事情是，如果按后面讲到的“在callback里发起re-check”的做法，那么这些recheck事实上可能检查到别的action的结果。所以整件事就变成了需要这么干：
 ```javascript
 // cases
 req.get(srv+'select?id=12345', function(err, resp, body){
@@ -64,7 +64,7 @@ req.get(srv+'select?id=12345', function(err, resp, body){
 ***
 nodejs里面有解决这类问题的通用机制吗？
 
-我的第一反应其实就是“function queue”。这是很显然的，然而在git上查找了很久，并没有合适的：通常都是封装了一堆胡扯的功能，看起来很好，用起来坑多。换个思路，例如“un-block”，又或者是"async"呢？其实上这些概念都过于重量了：他们为了实现某个概念加入了太多的东西。
+我的第一反应其实就是“function queue”，这是很显然的。然而在git上查找了很久，并没有合适的：通常都是封装了一堆胡扯的功能，看起来很好，用起来坑多。换个思路，例如“un-block”，又或者是"async"呢？其实上这些概念都过于重量了：他们为了实现某个概念加入了太多的东西。
 
 比如promise。Oh... 它的基本逻辑是：你到callback里去打个桩，触发一次事件调用，然后在事件调用里再来做onXXXX。只不过，他把on('XXXX')换成了then('XXXX')而已，在概念上仍然是基于事件触发的。这有什么不好么？严格来说，在nodejs里，这是很自然、正确的解题思路，因为这个机制还能保证系统整体的异步的（参见阮一峰老师的：[Javascript异步编程的4种方法](http://www.ruanyifeng.com/blog/2012/12/asynchronous%EF%BC%BFjavascript.html)）。但我需要的是什么？“一组能顺序处理的functions”而已啊。我为什么要先定义一堆“xxxx”来做事件，然后再来响应之？
 
